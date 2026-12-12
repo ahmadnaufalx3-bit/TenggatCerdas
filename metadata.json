@@ -1,0 +1,6 @@
+{
+  "name": "TenggatCerdas",
+  "description": "Asisten penjadwalan tugas dan sistem pengingat deadline pintar berbasis waktu dengan ekstraksi multimodal AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
