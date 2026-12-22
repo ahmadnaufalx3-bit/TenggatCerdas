@@ -28,6 +28,7 @@ interface CoursesViewProps {
   onSelectCourseTasks: (courseId: string) => void;
   onOpenAiExtractor: () => void;
   onLoadCeloeDemo: () => void;
+  isCloudSynced?: boolean;
 }
 
 type PriorityFilter = "Semua" | TaskPriority;
@@ -42,6 +43,7 @@ export function CoursesView({
   onSelectCourseTasks,
   onOpenAiExtractor,
   onLoadCeloeDemo,
+  isCloudSynced = false,
 }: CoursesViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("Semua");
@@ -77,7 +79,11 @@ export function CoursesView({
           <p className="mt-1.5 text-2xl font-semibold text-slate-900 font-mono tabular-nums">
             {courses.length}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Tersimpan pribadi di perangkat Anda</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {isCloudSynced
+              ? "Tersinkronisasi real-time antar perangkat"
+              : "Tersimpan pribadi di perangkat ini"}
+          </p>
         </div>
         <div className="p-5">
           <p className="text-xs font-medium text-slate-500">Tugas Tertaut Matkul</p>

@@ -115,4 +115,13 @@ export interface ExtractedTaskDraft {
   selected: boolean;
 }
 
+export interface ParsedIcalEvent {
+  eventKey: string;
+  title: string;
+  notes: string;
+  courseCode: string;
+  deadlineIso: string;
+  lmsUrl: string;
+}
+
 export type AppView = "ringkasan" | "matkul" | "pengingat" | "ai-ekstrak" | "tugas";

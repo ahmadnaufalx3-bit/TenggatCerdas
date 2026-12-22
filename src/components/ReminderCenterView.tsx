@@ -36,7 +36,7 @@ interface ReminderCenterViewProps {
   nowMs: number;
   simSpeedMultiplier: number;
   timeOffsetMs: number;
-  notificationPermission: NotificationPermission | "unsupported";
+  notificationPermission: NotificationPermission | "unsupported" | "restricted";
   onChangeSimSpeed: (speed: number) => void;
   onJumpTimeMinutes: (minutes: number) => void;
   onResetSimTime: () => void;
@@ -193,7 +193,9 @@ export function ReminderCenterView({
             <div className="min-w-0">
               <p className="text-sm font-medium text-slate-900">Notifikasi Desktop Browser</p>
               <p className="text-xs text-slate-500 mt-0.5">
-                {notificationPermission === "unsupported"
+                {notificationPermission === "restricted"
+                  ? "Dinonaktifkan sementara di URL preview (*.run.app) agar tidak memicu deteksi Safe Browsing browser. Pengingat layar & nada audio tetap aktif penuh."
+                  : notificationPermission === "unsupported"
                   ? "Browser ini tidak mendukung Web Notification API."
                   : notificationPermission === "granted"
                   ? "Izin aktif — peringatan muncul di layar meski tab diminimalkan."
@@ -202,7 +204,11 @@ export function ReminderCenterView({
                   : "Aktifkan agar peringatan muncul sebagai notifikasi sistem."}
               </p>
             </div>
-            {notificationPermission === "granted" ? (
+            {notificationPermission === "restricted" ? (
+              <span className="px-3 py-1.5 text-xs font-medium text-slate-500 bg-slate-100 rounded-lg whitespace-nowrap shrink-0">
+                Mode Preview
+              </span>
+            ) : notificationPermission === "granted" ? (
               <button
                 type="button"
                 onClick={() =>

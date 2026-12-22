@@ -1,0 +1,267 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCourse(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'code',
+          'lecturer',
+          'lmsUrl',
+          'defaultPriority',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'code',
+          'lecturer',
+          'lmsUrl',
+          'defaultPriority',
+          'customIntervalMinutes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 80
+        && data.lecturer is string && data.lecturer.size() >= 1 && data.lecturer.size() <= 160
+        && data.lmsUrl is string && data.lmsUrl.size() <= 500
+        && data.defaultPriority in ['Kritis', 'Tinggi', 'Sedang', 'Rendah']
+        && (!('customIntervalMinutes' in data) || (data.customIntervalMinutes is int && data.customIntervalMinutes >= 5 && data.customIntervalMinutes <= 1440))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'title',
+          'category',
+          'priority',
+          'deadlineIso',
+          'estimatedMinutes',
+          'cadence',
+          'microTasks',
+          'completed',
+          'firedMilestoneKeys',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'title',
+          'notes',
+          'category',
+          'courseId',
+          'lmsUrl',
+          'priority',
+          'deadlineIso',
+          'estimatedMinutes',
+          'cadence',
+          'customIntervalMinutes',
+          'microTasks',
+          'completed',
+          'completedAtIso',
+          'snoozedUntilIso',
+          'lastRemindedAtMs',
+          'firedMilestoneKeys',
+          'smartTip',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && data.category in ['Kuliah', 'Kerja', 'Proyek', 'Pribadi']
+        && (!('courseId' in data) || (data.courseId is string && data.courseId.size() <= 128))
+        && (!('lmsUrl' in data) || (data.lmsUrl is string && data.lmsUrl.size() <= 500))
+        && data.priority in ['Kritis', 'Tinggi', 'Sedang', 'Rendah']
+        && data.deadlineIso is string && data.deadlineIso.size() >= 10 && data.deadlineIso.size() <= 64
+        && data.estimatedMinutes is int && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 1440
+        && data.cadence in ['intensif', 'berkala', 'standar']
+        && (!('customIntervalMinutes' in data) || (data.customIntervalMinutes is int && data.customIntervalMinutes >= 1 && data.customIntervalMinutes <= 1440))
+        && data.microTasks is list && data.microTasks.size() <= 30 && (data.microTasks.size() == 0 || data.microTasks[0] is map)
+        && data.completed is bool
+        && (!('completedAtIso' in data) || (data.completedAtIso is string && data.completedAtIso.size() <= 64))
+        && (!('snoozedUntilIso' in data) || (data.snoozedUntilIso is string && data.snoozedUntilIso.size() <= 64))
+        && (!('lastRemindedAtMs' in data) || (data.lastRemindedAtMs is number && data.lastRemindedAtMs >= 0))
+        && data.firedMilestoneKeys is list && data.firedMilestoneKeys.size() <= 20 && (data.firedMilestoneKeys.size() == 0 || data.firedMilestoneKeys[0] is string)
+        && (!('smartTip' in data) || (data.smartTip is string && data.smartTip.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'soundEnabled',
+          'quietHoursEnabled',
+          'quietStartHour',
+          'quietEndHour',
+          'periodicIntervalCriticalMin',
+          'periodicIntervalApproachingMin',
+          'milestonesHours',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'soundEnabled',
+          'quietHoursEnabled',
+          'quietStartHour',
+          'quietEndHour',
+          'periodicIntervalCriticalMin',
+          'periodicIntervalApproachingMin',
+          'milestonesHours',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.soundEnabled is bool
+        && data.quietHoursEnabled is bool
+        && data.quietStartHour is int && data.quietStartHour >= 0 && data.quietStartHour <= 23
+        && data.quietEndHour is int && data.quietEndHour >= 0 && data.quietEndHour <= 23
+        && data.periodicIntervalCriticalMin is int && data.periodicIntervalCriticalMin >= 1 && data.periodicIntervalCriticalMin <= 1440
+        && data.periodicIntervalApproachingMin is int && data.periodicIntervalApproachingMin >= 5 && data.periodicIntervalApproachingMin <= 1440
+        && data.milestonesHours is list && data.milestonesHours.size() <= 12 && (data.milestonesHours.size() == 0 || data.milestonesHours[0] is number)
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/courses/{courseId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(courseId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(courseId)
+        && isValidCourse(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(courseId)
+        && isValidCourse(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'code',
+          'lecturer',
+          'lmsUrl',
+          'defaultPriority',
+          'customIntervalMinutes',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(courseId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(taskId)
+        && isValidTask(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(taskId)
+        && isValidTask(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'notes',
+            'category',
+            'courseId',
+            'lmsUrl',
+            'priority',
+            'deadlineIso',
+            'estimatedMinutes',
+            'cadence',
+            'customIntervalMinutes',
+            'microTasks',
+            'firedMilestoneKeys',
+            'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'completed',
+            'completedAtIso',
+            'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'microTasks',
+            'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'snoozedUntilIso',
+            'lastRemindedAtMs',
+            'firedMilestoneKeys',
+            'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'smartTip',
+            'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'courseId',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/preferences/reminderSettings {
+      allow get: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidSettings(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidSettings(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'soundEnabled',
+          'quietHoursEnabled',
+          'quietStartHour',
+          'quietEndHour',
+          'periodicIntervalCriticalMin',
+          'periodicIntervalApproachingMin',
+          'milestonesHours',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "Course": {
+      "title": "Course",
+      "description": "Mata kuliah mahasiswa dengan tautan LMS, prioritas default, dan interval pengingat khusus.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lecturer": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "lmsUrl": { "type": "string", "maxLength": 500 },
+        "defaultPriority": { "type": "string", "enum": ["Kritis", "Tinggi", "Sedang", "Rendah"] },
+        "customIntervalMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "code", "lecturer", "lmsUrl", "defaultPriority", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Tugas dan tenggat waktu yang tertaut ke mata kuliah dan aturan pengingat berkala.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["Kuliah", "Kerja", "Proyek", "Pribadi"] },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "lmsUrl": { "type": "string", "maxLength": 500 },
+        "priority": { "type": "string", "enum": ["Kritis", "Tinggi", "Sedang", "Rendah"] },
+        "deadlineIso": { "type": "string", "minLength": 10, "maxLength": 64 },
+        "estimatedMinutes": { "type": "integer" },
+        "cadence": { "type": "string", "enum": ["intensif", "berkala", "standar"] },
+        "customIntervalMinutes": { "type": "integer" },
+        "microTasks": { "type": "array" },
+        "completed": { "type": "boolean" },
+        "completedAtIso": { "type": "string", "maxLength": 64 },
+        "snoozedUntilIso": { "type": "string", "maxLength": 64 },
+        "lastRemindedAtMs": { "type": "number" },
+        "firedMilestoneKeys": { "type": "array" },
+        "smartTip": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "priority",
+        "deadlineIso",
+        "estimatedMinutes",
+        "cadence",
+        "microTasks",
+        "completed",
+        "firedMilestoneKeys",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReminderSettings": {
+      "title": "ReminderSettings",
+      "description": "Preferensi pengingat berkala dan jam tenang lintas perangkat milik pengguna.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "soundEnabled": { "type": "boolean" },
+        "quietHoursEnabled": { "type": "boolean" },
+        "quietStartHour": { "type": "integer" },
+        "quietEndHour": { "type": "integer" },
+        "periodicIntervalCriticalMin": { "type": "integer" },
+        "periodicIntervalApproachingMin": { "type": "integer" },
+        "milestonesHours": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "soundEnabled",
+        "quietHoursEnabled",
+        "quietStartHour",
+        "quietEndHour",
+        "periodicIntervalCriticalMin",
+        "periodicIntervalApproachingMin",
+        "milestonesHours",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Daftar mata kuliah pribadi milik pengguna untuk sinkronisasi lintas perangkat."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Daftar tugas dan status pengingat milik pengguna untuk sinkronisasi lintas perangkat."
+    },
+    "/users/{userId}/preferences/reminderSettings": {
+      "schema": { "$ref": "#/entities/ReminderSettings" },
+      "description": "Pengaturan pengingat berkala dan jam tenang milik pengguna."
+    }
+  }
+}

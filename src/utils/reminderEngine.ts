@@ -444,8 +444,20 @@ export function playReminderChime(stage: UrgencyStage) {
   }
 }
 
+export function isBrowserNotificationSafeHost(): boolean {
+  if (typeof window === "undefined" || !("Notification" in window)) return false;
+  try {
+    if (window.self !== window.top) return false;
+  } catch {
+    return false;
+  }
+  const host = window.location.hostname.toLowerCase();
+  if (host.endsWith(".run.app")) return false;
+  return true;
+}
+
 export function sendBrowserNotification(notif: ReminderNotification) {
-  if (typeof window === "undefined" || !("Notification" in window)) return;
+  if (!isBrowserNotificationSafeHost()) return;
   if (Notification.permission !== "granted") return;
 
   try {

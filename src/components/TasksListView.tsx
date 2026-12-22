@@ -32,6 +32,8 @@ interface TasksListViewProps {
   onTestReminder: (taskId: string) => void;
   onAddTask: () => void;
   onLoadDemo: () => void;
+  hasDemoTasks?: boolean;
+  onClearDemoTasks?: () => void;
 }
 
 type FilterTab = "semua" | UrgencyStage;
@@ -49,6 +51,8 @@ export function TasksListView({
   onTestReminder,
   onAddTask,
   onLoadDemo,
+  hasDemoTasks = false,
+  onClearDemoTasks,
 }: TasksListViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTab, setFilterTab] = useState<FilterTab>("semua");
@@ -138,6 +142,17 @@ export function TasksListView({
                 className="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
               />
             </div>
+
+            {hasDemoTasks && onClearDemoTasks && (
+              <button
+                type="button"
+                onClick={onClearDemoTasks}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hapus Contoh</span>
+              </button>
+            )}
 
             <button
               type="button"
